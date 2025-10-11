@@ -40,7 +40,31 @@ python demo.py
 python app.py
 ```
 
-**Note:** Ensure your webcam is connected for real-time ASL recognition testing. The system recognizes letters A, E, I, L, O, R, S, T, U, and Y. Download dataset from [here](https://www.kaggle.com/datasets/grassknoted/asl-alphabet) if corrupted.
+**Note:** Ensure your webcam is connected for real-time ASL recognition testing. The system recognizes letters A, E, I, L, O, R, S, T, U, and Y. 
+
+---
+
+## Project Structure
+
+The primary training dataset contains over 87,000+ raw image files and is **not included** in this repository due to its large size. If you wish to run the full data processing pipeline, follow these steps to set up the raw images:
+
+### 1. Download from Kaggle
+
+1. Visit the official dataset page: [ASL Alphabet Dataset on Kaggle](https://www.kaggle.com/datasets/grassknoted/asl-alphabet)
+2. Click the "Download" button
+
+### 2. Extract and Structure Files
+
+After downloading and unzipping the data, ensure the raw image folders are placed inside a **`data/`** directory in your project root, following the structure below:
+
+```
+asl-recognition/
+├── data/
+│   ├── asl_alphabet_train/   
+│   └── asl_alphabet_test/  
+├── main.ipynb
+└── ...
+```
 
 ---
 
