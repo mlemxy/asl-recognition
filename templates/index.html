@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AAI3001 ASL Recognition</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container-fluid" style="max-width: 1200px;">
+        <div class="row g-3">
+            <div class="col-md-7">
+                <div class="video-card">
+                    <div class="video-container">
+                        <img src="{{ url_for('video_feed') }}" alt="Live Feed">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="side-card compact">
+                    <div class="card-title">Current Prediction</div>
+                    <div class="text-center">
+                        <div class="letter-display-compact" id="predicted-letter">-</div>
+                        <div class="mb-2">
+                            <div class="confidence-bar">
+                                <div class="confidence-fill bg-success" id="confidence-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="fw-bold" style="color: #4c527d; font-size: 0.9rem;" id="confidence-text">0%</div>
+                    </div>
+                </div>
+
+                <div class="side-card compact">
+                    <div class="card-title">Reference Position</div>
+                    <div class="text-center">
+                        <div id="reference-container">
+                            <div class="reference-placeholder-compact">
+                                <span>🤚 Show hand</span>
+                            </div>
+                        </div>
+                        <p class="mt-2 mb-0" style="color: #9ea3c4; font-size: 0.8rem;" id="reference-label">Position hand in frame</p>
+                    </div>
+                </div>
+
+                <div class="side-card compact">
+                    <div class="card-title">Supported Letters</div>
+                    <div class="row row-cols-5 g-1">
+                        <div class="col"><div class="letter-badge-compact">A</div></div>
+                        <div class="col"><div class="letter-badge-compact">E</div></div>
+                        <div class="col"><div class="letter-badge-compact">I</div></div>
+                        <div class="col"><div class="letter-badge-compact">L</div></div>
+                        <div class="col"><div class="letter-badge-compact">O</div></div>
+                        <div class="col"><div class="letter-badge-compact">R</div></div>
+                        <div class="col"><div class="letter-badge-compact">S</div></div>
+                        <div class="col"><div class="letter-badge-compact">T</div></div>
+                        <div class="col"><div class="letter-badge-compact">U</div></div>
+                        <div class="col"><div class="letter-badge-compact">Y</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        setInterval(async () => {
+            try {
+                const res = await fetch('/metrics');
+                const data = await res.json();
+                
+                const letter = data.current.letter;
+                const conf = data.current.confidence;
+                
+                document.getElementById('predicted-letter').textContent = letter;
+                document.getElementById('confidence-bar').style.width = conf + '%';
+                document.getElementById('confidence-text').textContent = conf.toFixed(1) + '% Confidence';
+                
+                const bar = document.getElementById('confidence-bar');
+                bar.className = conf >= 80 ? 'confidence-fill bg-success' : 
+                               conf >= 60 ? 'confidence-fill bg-warning' : 
+                               'confidence-fill bg-danger';
+                
+                if (letter !== 'No Hand' && letter !== 'None') {
+                    document.getElementById('reference-container').innerHTML = 
+                        `<img id="reference-image-compact" class="img-fluid" src="/static/reference_images/${letter}.png" alt="${letter}">`;
+                    document.getElementById('reference-label').textContent = `ASL "${letter}"`;
+                } else {
+                    document.getElementById('reference-container').innerHTML = 
+                        '<div class="reference-placeholder-compact"><span>🤚 Show hand</span></div>';
+                    document.getElementById('reference-label').textContent = 'Position hand in frame';
+                }
+                
+                document.querySelectorAll('.letter-badge-compact').forEach(b => {
+                    b.classList.toggle('active', b.textContent === letter);
+                });
+                
+            } catch (e) {
+                console.error(e);
+            }
+        }, 200);
+    </script>
+</body>
+</html>
