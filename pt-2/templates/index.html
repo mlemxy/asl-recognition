@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASL Detection - YOLOv11</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ASL Detection: YOLOv11</h1>
+        </header>
+
+        <div class="main-grid">
+            <!-- Video Section -->
+            <div class="video-section">
+                <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Live Detection">
+                <div class="fps-badge">
+                    FPS: <span class="fps-value" id="fps">0</span>
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="info-panel">
+                <!-- Current Detection -->
+                <div class="info-card">
+                    <h3>Current Detection</h3>
+                    <div class="current-detection">
+                        <div class="detected-letter" id="letter">-</div>
+                        <div class="confidence" id="confidence">0%</div>
+                    </div>
+                </div>
+
+                <!-- Model Stats -->
+                <div class="info-card">
+                    <h3>Model Performance</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Accuracy</span>
+                        <span class="stat-value">92.78% mAP</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Parameters</span>
+                        <span class="stat-value">2.59M</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Coverage</span>
+                        <span class="stat-value">26 letters (A-Z)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update stats every 500ms
+        setInterval(() => {
+            fetch('/metrics')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.detections.length > 0) {
+                        document.getElementById('letter').textContent = data.detections[0].letter;
+                        document.getElementById('confidence').textContent = data.detections[0].confidence + '%';
+                    } else {
+                        document.getElementById('letter').textContent = '-';
+                        document.getElementById('confidence').textContent = '0%';
+                    }
+                    document.getElementById('fps').textContent = data.fps;
+                });
+        }, 500);
+    </script>
+</body>
+</html>
